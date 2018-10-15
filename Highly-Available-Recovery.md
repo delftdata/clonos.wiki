@@ -17,7 +17,7 @@ Long story short: given a logical job vertex `m`, the job vertex can be parallel
 
 Given three tasks (hiding n-m communication for simplicity). Moreover, we assume that each operator simply counts the inputs and forwards the input events as outputs. 
 
-We mark as |_e1_| the watermark signifying the marker for epoch #1. 
+We mark as `|_e1_|` the watermark signifying the marker for epoch #1. 
 
 
 At moment 1:
@@ -35,6 +35,13 @@ At moment 3:
 We checkpoint the counter 8 as state for each of the vertices. The checkpoint is in stable storage. At the same time, each individual EV stores their in-flight records (i.e., the records that have not been "checkpointed" by an epoch).
 
 On failure of task `t2` at the moment 3:
+1. `t2`'s state from checkpoint `|_e1_|` will be recovered and `t2` is running and ready to accept new tuples. 
+2. `t1` will have to replay the stream of all `x`s (as they were not part of the epoch `|_e1_|` - only `y`'s were part of it). 
+
+Problem: `t3` will see the same x twice (as `t2` will replay it). In that case, idempotency has to be assured. We could implement this via offsets between pairs of operators in the job graph. 
+
+
+
 
 
 
