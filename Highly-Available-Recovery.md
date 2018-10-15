@@ -42,7 +42,13 @@ Problem: `t3` will see the same x twice (as `t2` will replay it). In that case, 
 
 
 
+## Storage of in-flight records
 
+There are two choices:
+1. We store in-flight records for each epoch within the checkpoint hta tis stored in the stable storage. 
+2. We store in-flight records on the local machine of each execution vertex. 
+
+Case #1 does not modify algorithm above. Case #2 can cause the following issue: if `t3` fails after `t2` has been recovered on a machine that does not store the in=-flight records of `t2`, we will have to replay (recursively) from the first operator that stored in-flight records for the previous epoch. In this case, `t1` can do the replay of all the tuples after `|_e1_|` had been checkpointed. 
 
 
 
