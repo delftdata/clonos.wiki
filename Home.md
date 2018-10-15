@@ -1,4 +1,4 @@
 Welcome to the flink wiki!
 
 
-[HA Recovery Algorithm]
+High Availability recovery Algorithm](ha-recovery)
