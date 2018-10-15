@@ -1,0 +1,53 @@
+# Algorithm
+
+## Nomenclature
+See here: [Flink's Jobs and Scheduling](https://ci.apache.org/projects/flink/flink-docs-stable/internals/job_scheduling.html)
+
+Long story short: given a logical job vertex `m`, the job vertex can be parallelized into two instances called `m_1` `m_2`. `m` is the job vertex and `m_1, m_2` are the two execution vertices of `m`. A physical grouping of those two `m_1, m_2` is called an execution job vertex.
+
+![](https://ci.apache.org/projects/flink/flink-docs-release-1.6/fig/job_and_execution_graph.svg)
+
+
+## Assumptions
+- Each execution vertex (EV) keeps in-flight records locally. 
+- Each EV has a set of standby failover executions. Those EVs receive the committed checkpoints as soon as they are available. 
+
+
+## Algorithm
+
+Given three tasks (hiding n-m communication for simplicity). Moreover, we assume that each operator simply counts the inputs and forwards the input events as outputs. 
+
+We mark as |_e1_| the watermark signifying the marker for epoch #1. 
+
+
+At moment 1:
+
+`x x x x x x x x |_e1_| -> t1 -> y y y -> t2 -> y y y -> t3 -> y y`
+
+At moment 2:
+
+`x x x x -> t1 -> x x x -> t2 -> x |_e1_| -> t3 -> y y y y y y y y`
+
+At moment 3:
+
+`x x x x -> t1 -> x x -> t2 -> x -> t3 -> x |_e1_| y y y y y y y y`
+
+We checkpoint the counter 8 as state for each of the vertices. The checkpoint is in stable storage. At the same time, each individual EV stores their in-flight records (i.e., the records that have not been "checkpointed" by an epoch).
+
+On failure of task `t2` at the moment 3:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
