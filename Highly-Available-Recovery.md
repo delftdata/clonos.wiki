@@ -13,6 +13,9 @@ Long story short: given a logical job vertex `m`, the job vertex can be parallel
 - Each EV has a set of standby failover executions. Those EVs receive the committed checkpoints as soon as they are available. 
 
 
+
+
+
 ## Algorithm
 
 Given three tasks (hiding n-m communication for simplicity). Moreover, we assume that each operator simply counts the inputs and forwards the input events as outputs. 
