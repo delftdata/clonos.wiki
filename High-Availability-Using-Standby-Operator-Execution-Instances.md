@@ -35,10 +35,10 @@ At moment 3:
 
 `x x x x -> t1 -> x x -> t2 -> x -> t3 -> x |e1| y y y y y y y y`
 
-We checkpoint the counter 8 as state for each of the vertices. The checkpoint is in stable storage. At the same time, each individual EV stores their in-flight records (i.e., the records that have not been "checkpointed" by an epoch).
+We checkpoint the counter 8 as state for each of the tasks. The checkpoint is in stable storage. Once the checkpoint is completed, it is copied to the standby Executions (tasks) of each running Execution (task). At the same time, each individual task stores their in-flight records (i.e., the records that have not been "checkpointed" by an epoch).
 
 On failure of task `t2` at the moment 3:
-1. `t2`'s state from checkpoint `|e1|` will be recovered and `t2` is running and ready to accept new tuples. 
+1. `t2` is replaced with an associated standby execution which has received `t2`'s state from checkpoint `|e1|`. The new `t2` will set up input and output channels and will start running, ready to accept new tuples. 
 2. `t1` will have to replay the stream of all `x`s (as they were not part of the epoch `|e1|` - only `y`'s were part of it). 
 
 Problem: `t3` will see the same x twice (as `t2` will replay it). In that case, idempotency has to be assured. We could implement this via offsets between pairs of operators in the job graph. 
@@ -48,11 +48,10 @@ Problem: `t3` will see the same x twice (as `t2` will replay it). In that case, 
 ## Storage of in-flight records
 
 There are two choices:
-1. We store in-flight records for each epoch within the checkpoint hta tis stored in the stable storage. 
+1. We store in-flight records for each epoch within the checkpoint that is stored in the stable storage. 
 2. We store in-flight records on the local machine of each execution vertex. 
 
-Case #1 does not modify algorithm above. Case #2 can cause the following issue: if `t3` fails after `t2` has been recovered on a machine that does not store the in=-flight records of `t2`, we will have to replay (recursively) from the first operator that stored in-flight records for the previous epoch. In this case, `t1` can do the replay of all the tuples after `|e1|` had been checkpointed. 
-
+Case #1 does not modify algorithm above. Case #2 can cause the following issue: if `t3` fails after `t2` has been recovered on a machine that does not store the in-flight records of `t2`, we will have to replay (recursively) from the closest upstream operator that stored in-flight records for the previous epoch. In this case, `t1` can do the replay of all the tuples after `|e1|` had been checkpointed. 
 
 
 
