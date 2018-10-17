@@ -51,7 +51,9 @@ There are two choices:
 1. We store in-flight records for each epoch within the checkpoint that is stored in the stable storage. 
 2. We store in-flight records on the local machine of each execution vertex. 
 
-Case #1 does not modify algorithm above. Case #2 can cause the following issue: if `t3` fails after `t2` has been recovered on a machine that does not store the in-flight records of `t2`, we will have to replay (recursively) from the closest upstream operator that stored in-flight records for the previous epoch. In this case, `t1` can do the replay of all the tuples after `|e1|` had been checkpointed. 
+Case #1 does not modify algorithm above.
+
+Case #2 can cause the following issue: if `t3` fails after `t2` has been recovered on a machine that does not store the in-flight records of `t2`, we will have to replay (recursively) from the closest upstream operator that stored in-flight records for the previous epoch. In this case, `t1` can do the replay of all the tuples after `|e1|` had been checkpointed. 
 
 
 
