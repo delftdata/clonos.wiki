@@ -3,7 +3,7 @@
 ## Nomenclature
 See here: [Flink's Jobs and Scheduling](https://ci.apache.org/projects/flink/flink-docs-stable/internals/job_scheduling.html)
 
-Long story short: given a logical job vertex `M`, the job vertex's representation at the execution plan level is the ExecutionJobVertex `m`. The latter can be parallelized according to the job's parallelism. In this example the execution is parallelised into two instances called `m_1` `m_2`, which are the two execution vertices managed by `m`. Each ExecutionVertex is responsible for a single Execution instance, which typically maps to a running parallel (sub)task of a specific operator.
+Long story short: given a logical job vertex `M`, the job vertex's representation at the execution plan level is the ExecutionJobVertex `m`. The latter can be parallelized according to the job's parallelism. In this example the execution is parallelized into two instances called `m_1` `m_2`, which are the two execution vertices managed by `m`. Each ExecutionVertex is responsible for a single Execution instance, which typically maps to a running parallel (sub)task of a specific operator.
 
 ![](https://ci.apache.org/projects/flink/flink-docs-release-1.6/fig/job_and_execution_graph.svg)
 
