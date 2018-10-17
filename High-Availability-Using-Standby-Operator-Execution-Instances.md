@@ -9,8 +9,8 @@ Long story short: given a logical job vertex `M`, the job vertex's representatio
 
 
 ## Assumptions
-- Each ExecutionVertex has a set of standby failover Executions that mirror the acknowledged state of the running Execution. The standby Executions receive the committed checkpoints of the running Execution as soon as they are available.
-- Each Execution, the underlying subtask more specifically, keeps in-flight records locally.
+- Each ExecutionVertex has a set of standby failover Executions that mirror the acknowledged state of the running Execution. The standby Executions are in STANDBY ExecutionState, i.e. they are not running, and receive the committed checkpoints of the running Execution as soon as they are available.
+- Each running Execution, the underlying subtask more specifically, keeps in-flight records locally.
 
 
 
