@@ -41,7 +41,7 @@ On failure of task `t2` at the moment 3:
 1. `t2` is replaced with an associated standby Execution which has received `t2`'s state from checkpoint `|e1|`. The new `t2` will set up input and output channels and will start running, ready to accept new tuples. 
 2. `t1` will have to replay the stream of all `x`s (as they were not part of the epoch `|e1|` - only `y`'s were part of it). 
 
-Problem: `t3` will see the same x twice (as `t2` will replay it). In that case, idempotency has to be assured. We could implement this via offsets between pairs of operators in the job graph. 
+Problem: `t3` will see the same `x` twice (as `t2` will replay it). In that case, idempotency has to be assured. We could implement this via offsets between pairs of connected operators (tasks) in the job graph. 
 
 
 
