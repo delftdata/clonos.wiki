@@ -3,14 +3,14 @@
 ## Nomenclature
 See here: [Flink's Jobs and Scheduling](https://ci.apache.org/projects/flink/flink-docs-stable/internals/job_scheduling.html)
 
-Long story short: given a logical job vertex `m`, the job vertex can be parallelized into two instances called `m_1` `m_2`. `m` is the job vertex and `m_1, m_2` are the two execution vertices of `m`. A physical grouping of those two `m_1, m_2` is called an execution job vertex.
+Long story short: given a logical job vertex `M`, the job vertex's representation at the execution plan level is the ExecutionJobVertex `m`. The latter can be parallelized according to the job's parallelism. In this example the execution is parallelised into two instances called `m_1` `m_2`, which are the two execution vertices managed by `m`. Each execution vertex is responsible for a single Execution instance, which typically maps to a running parallel subtask of a specific operator.
 
 ![](https://ci.apache.org/projects/flink/flink-docs-release-1.6/fig/job_and_execution_graph.svg)
 
 
 ## Assumptions
-- Each execution vertex (EV) keeps in-flight records locally. 
-- Each EV has a set of standby failover executions. Those EVs receive the committed checkpoints as soon as they are available. 
+- Each ExecutionVertex has a set of standby failover Executions that mirror the acknowledged state of the running Execution. The standby Executions receive the committed checkpoints of the running Execution as soon as they are available.
+- Each Execution, the underlying subtask more specifically, keeps in-flight records locally.
 
 
 
@@ -18,7 +18,7 @@ Long story short: given a logical job vertex `m`, the job vertex can be parallel
 
 ## Algorithm
 
-Given three tasks (hiding n-m communication for simplicity). Moreover, we assume that each operator simply counts the inputs and forwards the input events as outputs. 
+Let a job with three tasks (hiding n-m communication for simplicity) where each operator simply counts the inputs and forwards the input events as outputs.
 
 We mark as `|_e1_|` the watermark signifying the marker for epoch #1. 
 
@@ -52,7 +52,6 @@ There are two choices:
 2. We store in-flight records on the local machine of each execution vertex. 
 
 Case #1 does not modify algorithm above. Case #2 can cause the following issue: if `t3` fails after `t2` has been recovered on a machine that does not store the in=-flight records of `t2`, we will have to replay (recursively) from the first operator that stored in-flight records for the previous epoch. In this case, `t1` can do the replay of all the tuples after `|_e1_|` had been checkpointed. 
-
 
 
 
