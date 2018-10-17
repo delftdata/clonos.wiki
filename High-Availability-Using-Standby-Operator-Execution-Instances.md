@@ -20,7 +20,7 @@ Long story short: given a logical job vertex `M`, the job vertex's representatio
 
 Let a job with three tasks (hiding n-m communication for simplicity) where each operator simply counts the inputs and forwards the input events as outputs.
 
-We mark as `|e1|` the watermark signifying the marker for epoch #1. 
+We mark as `|e1|` the watermark signifying the marker for epoch #1 and `t1` the first upstream task followed by `t2` and `t3` as data head downstream. 
 
 
 At moment 1:
