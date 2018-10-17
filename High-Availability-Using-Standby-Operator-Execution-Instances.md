@@ -20,7 +20,7 @@ Long story short: given a logical job vertex `M`, the job vertex's representatio
 
 Let a job with three tasks (hiding n-m communication for simplicity) where each operator simply counts the inputs and forwards the input events as outputs.
 
-We mark as `|e1|` the watermark signifying the marker for epoch #1. Moreover we mark as `t1` the first upstream task followed by `t2` and `t3` as data head downstream. 
+We mark as `|e1|` the watermark signifying the marker for epoch #1. Moreover we mark as `t1` the first upstream task followed by `t2` and `t3` as data head downstream. Finally, `y` are the events that belong to epoch 1 and `x` are the events that belong to epoch 2.
 
 
 At moment 1:
@@ -52,7 +52,6 @@ There are two choices:
 2. We store in-flight records on the local machine of each execution vertex. 
 
 Case #1 does not modify algorithm above. Case #2 can cause the following issue: if `t3` fails after `t2` has been recovered on a machine that does not store the in=-flight records of `t2`, we will have to replay (recursively) from the first operator that stored in-flight records for the previous epoch. In this case, `t1` can do the replay of all the tuples after `|e1|` had been checkpointed. 
-
 
 
 
