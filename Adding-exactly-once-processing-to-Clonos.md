@@ -4,10 +4,14 @@ The standby-operators are currently able to take over execution of a failed oper
 
 ## Approach 1: RecordIDs
 
-Records carry a *RecordID*. Each stream-epoch pair has unique recordIDs flowing through it.
-Generate a RecordID for each record read from a source operator. Subsequent operators combine input recordIDs into output recordIDs. 
+Each record in a stream carries a **unique** *RecordID*.
+Operators receiving events coming from input sources generate a RecordID for each record.
+Subsequent operators combine input recordIDs into output recordIDs. 
+After a successful checkpoint RecordIDs are not required any more and they are garbage collected.
+Thus, they can be reused.
 
-Operators deduplicate each of their input streams using the RecordIDs. This ensures that during replay, the same record is not processed twice. 
+Operators can deduplicate records in each of their input streams using the RecordIDs.
+This ensures that while replaying records during failure recovery, the same record is not processed twice. 
 
 Let IRD be Input Record Id and ORD be Output Record Id, H represent hashing, (+) is XOR:
 * Map -- ORD = IRD
