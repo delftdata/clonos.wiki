@@ -23,7 +23,7 @@ This ensures that while replaying records during failure recovery, the same reco
 
 To guarantee that Records in a stream-epoch have unique recordIDs, each operator has to also detect the creation of duplicates in its outputs. If a duplicate is detected, a new ID is forcefully generated, and this relationship is stably synchronously recorded. This is expensive but rare. 
 
-###Lineage based RecordID generation
+### Lineage based RecordID generation
 
 Let IRD be Input RecordID and ORD be Output RecordID, H represent a hashing operation and let (+) be some commutative and distributative binary operation on RecordIDs (XOR or ADD). Different operator types will need to combine IRDs in different ways to generate their ORD. ORD will have the value of some function F of the input RecordIDs and other state the operator may maintain:
 
