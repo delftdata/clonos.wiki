@@ -5,9 +5,9 @@ The standby-operators are currently able to take over execution of a failed oper
 ## Approach 1: RecordIDs
 
 Each record in a stream carries a **unique** *RecordID*.
-Operators receiving events coming from input sources generate a RecordID for each record.
+Operators that receive events coming from input sources generate a RecordID for each record.
 Subsequent operators combine input RecordIDs into output RecordIDs. 
-After a successful checkpoint RecordIDs are not required any more and they are garbage collected.
+After a successful checkpoint RecordIDs are not required any more and they are garbage-collected.
 Thus, they can be reused.
 
 Operators can deduplicate records in each of their input streams using the RecordIDs.
