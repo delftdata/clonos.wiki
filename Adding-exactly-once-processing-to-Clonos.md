@@ -41,12 +41,21 @@ In this figure, a Rolling Sum operator is shown. It has an operator downstream f
 
 On recovery of a failure of the "Rolling Sum" operator, the records from U_1 may all be replayed before the ones from U_2. Note that this is just one possibility. In fact, all order combinations may occur. In this particular example, the id generated for input U_1^n will be the same as pre-failure and thus will be deduplicated. While records U_1^{n+1} and U_1^{n+2} are completely new and will not be deduplicated downstream, but they will affect the reducers current "reduction RecordID" (the id it keeps and reduces new input recordIDs into).  Thus, when the records U_2^n and U_2^{n+1} (whose corresponding output records have already been processed by the downstream) are processed by the Rolling Sum, they will produce completely new RecordIDs and won't be deduplicated downstream.
 
-What does this mean? 
-* Records may be processed twice.
-* We may break the monotonicity assumption of Rolling Sums (if the top output buffer has unit values, while the bottom one has values in the order of hundreds).
+* What does this mean? 
+  * Records may be processed twice.
+  * The approach doesn't work for stateful order-sensitive operators (it does work for window operators). Although this is listed in our assumptions it seems to be a strong one impacting stateful operators, such as map and reduce. 
+* What is the problem?
+  * The order by which an operator will process elements.
+* When does the problem manifest?
+  * When an operator has more than one input channels.
+* Why?
+  * Although an operator is guaranteed to receive records from an input channel in the same order every single time (FIFO channel), there is no deterministic order that defines from which input channel records will arrive next (due to network aspects for instance).
+If the abovementioned operator fails, replayed records may arrive to the failed operator's substitute in a different order creating a different state and making it infeasible to deduplicate seen records downstream of the failure.
+
+    Currently, we are deduplicating records downstream of a failure. For order-sensitive operators, I don't think this will work because it doesn't capture the order of processed records by an upstream operator.
 
 
-## Approach 2: Lineage Counters
+## Approach 2: Lineage Record Counters
 
 We will track the offset of each input stream that led to a record being produced.  
 Each record flowing from upstream operator U to operator O carries a vector clock C, which has an entry for every input stream of O, storing the latest records to causally affect this record. Thus C[i] is the latest record of input stream i that affects the record.
@@ -63,4 +72,11 @@ Going back to the previous example, if again all the records from U_1 are replay
 
 Again, this means that we aren't completely doing exactly-once processing.
 
-## Approach 3: Causal Logging
+
+## Approach 3: Lineage Input Channel Counters
+
+Since we know that we are going to receive from an input channel the same records as under normal execution and in the same order we can send downstream just the input channel (a number basically) of the input record(s) that produced an output record.
+Then a starting standby operator can ask from downstream operators to provide it with the input channel information that they keep, assemble the information, count input channel occurences, and blindly discard a specific number of elements per channel.
+This is like a lineage counter of records coming from each input channel in a way.
+
+## Approach 4: Causal Logging
