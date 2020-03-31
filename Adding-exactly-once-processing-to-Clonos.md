@@ -51,7 +51,7 @@ What does this mean?
 We will track the offset of each input stream that led to a record being produced.  
 Each record flowing from upstream operator U to operator O carries a vector clock C, which has an entry for every input stream of O, storing the latest records to causally affect this record. Thus C[i] is the latest record of input stream i that affects the record.
 
-Operators keep the latest vector clock processed for every input stream. During recovery, downstream operators only start processing when the records they receive are at least as old as the saved timestamp. 
+Operators keep the latest vector clock processed for every input stream. During recovery, downstream operators only start processing when the records they receive are newer than as the saved timestamp. 
 
 This can be visualized as a lattice starting at the point of replay, where every path represents a possible order in which records may be delivered. If a downstream operator has a current timestamp of {U_1^m+2, U_2^{n+1}} and replay is starting from offsets m and n then downstream operators would start processing from the records in red:
 
