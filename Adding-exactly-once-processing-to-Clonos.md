@@ -13,7 +13,7 @@ Thus, they can be reused.
 Operators can deduplicate records in each of their input streams using the RecordIDs.
 This ensures that while replaying records during failure recovery, the same record is not processed twice. 
 
-Let IRD be Input Record Id and ORD be Output Record Id, H represent hashing, (+) is XOR:
+Let IRD be Input RecordID and ORD be Output RecordID, H represent hashing, (+) is XOR:
 * Map -- ORD = IRD
 * FlatMap --  ORD = H(IRD + count), where count counts how many records the FlatMap has produced.
 * RollingReduction -- ORD = RRI (+) IRD, where RRI is a XOR reduction of all previous RecordIDs.
