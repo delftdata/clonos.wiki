@@ -76,12 +76,12 @@ Again, this means that we aren't completely doing exactly-once processing.
 ## Approach 3: Lineage Input Channel Counters
 
 Let's consider again the rolling reduce example shown below that calculates a sum.
-Under normal operation, with each output record (the rolling sum) sent downstream, we also send the input channel of the input record(s) that produced that specific output record.
+Under normal operation, with each output record (the rolling sum) sent downstream, we also send the input channel of the input record(s) that produced that specific output record and the current counter of records output so far.
 
-For instance, say U_1^n is processed first. We send downstream (U_1^n, 1) where U_1^n is the current rolling sum and 1 is the input channel of the input record (U_1^n) that produced the current rolling sum.
+For instance, say U_1^n is processed first. We send downstream (U_1^n, 1, 1) where U_1^n is the current rolling sum, 1 is the input channel of the input record (U_1^n) that produced the current rolling sum, and 1 is the number of records output so far.
 To continue:
-* say the "Rolling Sum" operator processes U_2^n next. It will send downstream (U_1^n + U_2^n, 2) where U_1^n + U_2^n is the current rolling sum and 2 is the input channel of the input record (U_2^n) that produced the current rolling sum
-* say the "Rolling Sum" operator processes U_2^{n+1} next. It will send downstream (U_1^n + U_2^n + U2_{n+1}, 2) where U_1^n + U_2^n + U_2{n+1} is the current rolling sum and 2 is the input channel of the input record (U_2^{n+1}) that produced the current rolling sum.
+* say the "Rolling Sum" operator processes U_2^n next. It will send downstream (U_1^n + U_2^n, 2, 2) where U_1^n + U_2^n is the current rolling sum, 2 is the input channel of the input record (U_2^n) that produced the current rolling sum, and and 2 is the number of records output so far
+* say the "Rolling Sum" operator processes U_2^{n+1} next. It will send downstream (U_1^n + U_2^n + U2_{n+1}, 2, 3) where U_1^n + U_2^n + U_2{n+1} is the current rolling sum, 2 is the input channel of the input record (U_2^{n+1}) that produced the current rolling sum, and 3 is the number of records output so far.
 
 [[figs/reduce-counter-example.jpg]]
 
@@ -89,19 +89,20 @@ Then consider that the rolling sum operator dies.
 In addition, on recovery of the "Rolling Sum" operator, say that all records from U_1 are replayed before the ones from U_2.
 
 * The standby "Rolling sum" operator asks downstream to provide it with the input channel information that it keeps.
-* The standby "Rolling sum" operator receives 1,2,2.
-* By counting the records for each input channel the standby "Rolling Sum" operator calculates (that it has processed) 1 record from input channel 1 and 2 records from input channel 2.
+* The standby "Rolling sum" operator receives (1, 1), (2, 2), (2, 3).
+* The standby "Rolling Sum" operator infers that the first record to be processed should come from channel 1, the second from channel 2, and the third from channel 2.
 * The "Rolling Sum" operator starts processing records from its two input channels.
-First, it receives three records in a row from input channel 1.
-According to its calculations (1 record seen from input channel 1), it ignores the first record and processes the two next.
-Then, it receives three records from input channel 2. 
-According to its calculations (2 record seen from input channel 2), it ignores the first two records and processes the last.
+* First, it receives three records in a row from input channel 1.
+* Since the first record should come from input channel 1, the "Rolling Sum" operator processes the first record, but doesn't send the output downstream.
+* Then it buffers the two next records from  input channel 1.
+* Then, it receives three records from input channel 2.
+Since the next two records should come from input channel 2, it processes the next two record, but doesn't send the output downstream.
 
-  This is indeed the actual order that the standby "Rolling Sum" operator's predecessor had processed events and this order produces a successful replay that rebuilds the correct state and achieves exactly-once processing.
+  This is indeed the actual order that the standby "Rolling Sum" operator's predecessor had processed events and this order produces a successful replay that rebuilds the correct state and achieves exactly-once processing. For the rest of the records, since no ordering has been seen so far any ordering between the records of the two input channels works.
 
-The approach involves a lineage counter of records coming from each input channel.
+The approach involves a lineage counter of records coming from each input channel and a counter of output records.
 
-Note that the approach generalises to multiple downstream operators because the order of records appearing in each input channel is fixed by the guarantee of FIFO channels. Thus, merely keeping track of the number of records seen from each input channel is adequate.
+Note that the approach generalises to multiple downstream operators because the order of records appearing in each input channel is fixed by the guarantee of FIFO channels and we can reconstruct the order of records sent to multiple downstream operators by using the output record counter.
 
 
 ## Approach 4: Causal Logging
