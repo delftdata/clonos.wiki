@@ -29,7 +29,7 @@ Let IRD be Input RecordID and ORD be Output RecordID, H represent a hashing oper
 
 * Map: ORD = F(IRD) = IRD
 * FlatMap: ORD = F(IRD, count) = H(IRD + count), where count counts how many records the FlatMap has produced.
-* RollingReduction: ORD = F(IRD, RRI) = RRI (+) IRD, where RRI is a rolling (+) reduction of all previous RecordIDs.
+* RollingReduction: ORD = F(IRD, RRI) = RRI (+) IRD, where RRI is a rolling (+) reduction of all previous RecordIDs. [Breaks order insensitive computation assumption]
 * Window: ORD = F({Record.IRD | Record \in Window Pane}) = (+) {IRD | Record \in Window Pane}
 
 
