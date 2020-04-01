@@ -108,7 +108,7 @@ Note that the approach generalises to multiple downstream operators because the 
 ## Approach 4: Causal Logging
 
 As we have seen in other approaches, the main issue tends to be that the recovering operator must be able to reach an equivalent state as before failure. 
-Some operator functions are more or less sensitive to order of processing of records. Some operators are **completely insensitive to order** (e.g. stateless ops, windows), while **others can reach the same state as pre-failure by processing the same set of messages**, even if in a different order (e.g. rolling sum), we will call these** convergent-capable**. Finally, there is a large set of operator functions that are highly sensitive to processing order, and may **diverge** in state if even one message is processed in a different order (e.g. most UDFs).
+Some operator functions are more or less sensitive to order of processing of records. Some operators are **completely insensitive to order** (e.g. stateless ops, windows), while **others can reach the same state as pre-failure by processing the same set of messages**, even if in a different order (e.g. rolling sum), we will call these **convergent-capable**. Finally, there is a large set of operator functions that are highly sensitive to processing order, and may **diverge** in state if even one message is processed in a different order (e.g. most UDFs).
 
 In the figure below, the allowed recovery paths for each of these is shown. The green path is the path taken before failure. The yellow paths are the ones allowed by convergent-capable operators. All paths are allowed by order insensitive operators and finally only the green path is allowed for order sensitive ones.
 
