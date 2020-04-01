@@ -114,8 +114,11 @@ In the figure below, the allowed recovery paths for each of these is shown. The 
 
 [[figs/lattice-paths.jpg]]
 
-Causal logging helps to recover even these most sensitive operators, as for any operator O, it records downstream of O the order in which O receives messages. To support an arbitrary number of failures, this information must be propagated to all downstream operators.
+Causal logging helps to recover even these most sensitive operators, as for any operator O, it records downstream of O the order in which O receives messages. To support an arbitrary number of failures, this information must be propagated to all downstream operators. This information is recorded downstream by piggybacking the order information on normal records. 
 
+[A quick video visualization of how this happens.](https://youtu.be/NcsXxDSVHUk)
 
+Operators must keep an order log for each upstream operator, clearing this information whenever a checkpoint completes. Each operator must also record, for each of these order logs, how far in the log downstream operators are, to avoid sending repeated information. In other words, whenever a message is sent to a downstream operator, only the deltas ( the new order information) added to each log are sent.
 
+In reality, recording the order information is important because it is nondeterministic. To completely realize causal logging, all types of nondeterministic events should be recorded.
 
