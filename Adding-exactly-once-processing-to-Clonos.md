@@ -122,3 +122,12 @@ Operators must keep an order log for each upstream operator, clearing this infor
 
 In reality, recording the order information is important because it is nondeterministic. To completely realize causal logging, all types of nondeterministic events should be recorded.
 
+### Advantages
+
+* Exactly-once processing without restrictions
+* Get to keep timers and random partitioning without issues.
+
+### Disadvantages
+
+* One more communication step during recovery
+* Memory cost (each operator keeps a determinant log for each upstream) (Though probably each is < 2MB)
