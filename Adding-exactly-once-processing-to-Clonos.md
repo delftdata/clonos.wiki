@@ -73,7 +73,9 @@ Going back to the previous example, if again all the records from U_1 are replay
 Again, this means that we aren't completely doing exactly-once processing.
 
 
-## Approach 3: Lineage Input Channel Counters
+## Approach 3: Lineage Input Channel and Output Record Counters
+
+`Causal Logging is better. You can skip this.`
 
 Let's consider again the rolling reduce example shown below that calculates a sum.
 Under normal operation, with each output record (the rolling sum) sent downstream, we also send the input channel of the input record(s) that produced that specific output record and the current counter of records output so far.
