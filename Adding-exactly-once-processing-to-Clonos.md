@@ -73,7 +73,9 @@ Going back to the previous example, if again all the records from U_1 are replay
 Again, this means that we aren't completely doing exactly-once processing.
 
 
-## Approach 3: Lineage Input Channel Counters
+## Approach 3: Lineage Input Channel and Output Record Counters
+
+`Causal Logging is better. You can skip this.`
 
 Let's consider again the rolling reduce example shown below that calculates a sum.
 Under normal operation, with each output record (the rolling sum) sent downstream, we also send the input channel of the input record(s) that produced that specific output record and the current counter of records output so far.
@@ -108,7 +110,7 @@ Note that the approach generalises to multiple downstream operators because the 
 ## Approach 4: Causal Logging
 
 As we have seen in other approaches, the main issue tends to be that the recovering operator must be able to reach an equivalent state as before failure. 
-Some operator functions are more or less sensitive to order of processing of records. Some operators are **completely insensitive to order** (e.g. stateless ops, windows), while **others can reach the same state as pre-failure by processing the same set of messages**, even if in a different order (e.g. rolling sum), we will call these** convergent-capable**. Finally, there is a large set of operator functions that are highly sensitive to processing order, and may **diverge** in state if even one message is processed in a different order (e.g. most UDFs).
+Some operator functions are more or less sensitive to order of processing of records. Some operators are **completely insensitive to order** (e.g. stateless ops, windows), while **others can reach the same state as pre-failure by processing the same set of messages**, even if in a different order (e.g. rolling sum), we will call these **convergent-capable**. Finally, there is a large set of operator functions that are highly sensitive to processing order, and may **diverge** in state if even one message is processed in a different order (e.g. most UDFs).
 
 In the figure below, the allowed recovery paths for each of these is shown. The green path is the path taken before failure. The yellow paths are the ones allowed by convergent-capable operators. All paths are allowed by order insensitive operators and finally only the green path is allowed for order sensitive ones.
 
@@ -122,3 +124,12 @@ Operators must keep an order log for each upstream operator, clearing this infor
 
 In reality, recording the order information is important because it is nondeterministic. To completely realize causal logging, all types of nondeterministic events should be recorded.
 
+### Advantages
+
+* Exactly-once processing without restrictions
+* Get to keep timers and random partitioning without issues.
+
+### Disadvantages
+
+* One more communication step during recovery
+* Memory cost (each operator keeps a determinant log for each upstream) (Though probably each is < 2MB)
