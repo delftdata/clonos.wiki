@@ -133,14 +133,15 @@ Causal logging helps to recover even these most sensitive operators, as for any 
 
 Operators must keep an order log for each upstream operator, clearing this information whenever a checkpoint completes. Each operator must also record, for each of these order logs, how far in the log downstream operators are, to avoid sending repeated information. In other words, whenever a message is sent to a downstream operator, only the deltas ( the new order information) added to each log are sent.
 
-In reality, recording the order information is important because it is nondeterministic. To completely realize causal logging, all types of nondeterministic events should be recorded. Other kinds of nondeterministic events are the use of random number generators, the use of physical time, 
+In reality, recording the order information is important because it is nondeterministic. To completely realize causal logging, all types of nondeterministic events should be recorded. Other kinds of nondeterministic events are the use of random number generators, the use of physical time and the contents of a processing time window the moment it fires.
+
 ### Example execution
 
 [[figs/reduce-counter-example.jpg]]
 
 Following this example again, say the pre-failure order is the one stated in the image [U_1^n,U_2^n,U_2^{n+1}]. When the operator processes input record U_1^n, it produces an output record O1, to which he attaches the order determinant "1", which states that the corresponding input was received on input 1. Next, when processing U_2^n, he emits (O2,"2"), and when processing  U_2^{n+1} he emits (O3, "2"). 
 
-The downstream operator keeps the determinants in an ordered list [1,2,2], which he can send back to the recovering operator at request. The recovering operator uses this determinant list to deliver records in the correct order, first one from channel 1, then two from channel 2.
+The downstream operator keeps the determinants in an ordered list [1,2,2], which he can send back to the recovering operator at request. Lets say the rolling sum fails. The recovering operator uses this determinant list to deliver records in the correct order, first one from channel 1, then two from channel 2.
 
 ### Advantages
 
